@@ -1,0 +1,8 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Wishlist{% endblock %}
+{% block content %}<h1>Wishlist</h1>
+{% if items %}<div class="grid">{% for product, best in items %}
+{% if best %}{{ ui.product_card(best[0], 0, current_user, wishlist_ids) }}{% else %}
+<article class="card product-card"><div class="product-media">{{ ui.image(product.image_file) }}{{ ui.heart(product, True) }}</div><div class="product-body"><h3>{{ product.name }}</h3><p class="small muted">{{ product.store.name }}</p><p>Nothing on sale right now</p></div></article>{% endif %}
+{% endfor %}</div>{% else %}{{ ui.empty('Nothing saved yet', 'Tap the heart on a product to keep it here.', url_for('products.shop'), 'Browse offers') }}{% endif %}{% endblock %}
+{% block scripts %}{{ super() }}<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>{% endblock %}

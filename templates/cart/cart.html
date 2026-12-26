@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if not cart.lines %}{{ ui.empty('Your cart is empty', 'Find something good before its date.', url_for('products.shop'), 'Browse offers') }}
+{% else %}
+<div class="cart">
+  <div>
+  {% for group in cart.groups %}
+  <section class="panel cart-group"><h2>{{ group.store.name }}</h2>
+    {% for line in group.lines %}{% set product = line.batch.product %}
+    <article class="cart-line {{ 'has-problem' if line.problem }}">
+      {{ ui.image(product.image_file) }}
+      <div><h3>{% if product.is_listed %}<a href="{{ url_for('products.detail', product_id=product.id) }}">{{ product.name }}</a>{% else %}{{ product.name }}{% endif %}</h3>
+        <p class="small muted">{{ product.unit_label }} · Batch {{ line.batch.batch_number }} · {{ line.batch.date_label }} {{ line.batch.expiry_date|day }}</p>
+        <p>{{ ui.freshness(line.quote) }} {{ ui.price(line.quote) }} {% if line.quote.percent %}<span class="small">{{ line.quote.percent }}% off</span>{% endif %}</p>
+        {% if line.problem %}<p class="error" role="alert">{{ line.problem }}</p>{% endif %}
+      </div>
+      <div class="cart-actions">
+        <form method="post" action="{{ url_for('cart.update', item_id=line.item.id) }}" data-cart-update>{{ ui.csrf() }}
+          <label class="sr-only" for="qty-{{ line.item.id }}">Quantity of {{ product.name }}</label>
+          <input id="qty-{{ line.item.id }}" type="number" name="quantity" min="1" max="50" value="{{ line.item.quantity }}" required><button class="btn btn-quiet btn-small">Update</button></form>
+        <strong>{{ line.total|money }}</strong>
+        <form method="post" action="{{ url_for('cart.remove', item_id=line.item.id) }}">{{ ui.csrf() }}<button class="link">Remove<span class="sr-only"> {{ product.name }}</span></button></form>
+      </div>
+    </article>{% endfor %}
+  </section>{% endfor %}
+  </div>
+  <aside class="panel summary"><h2>Summary</h2>
+    <dl class="totals"><div><dt>Original price</dt><dd>{{ cart.original_total|money }}</dd></div><div class="saving"><dt>You save</dt><dd>−{{ cart.savings|money }}</dd></div><div class="grand"><dt>Total</dt><dd>{{ cart.subtotal|money }}</dd></div></dl>
+    {% if cart.has_problems %}<p class="error">Update or remove the marked items to continue.</p>
+    {% else %}<a class="btn btn-large btn-block" href="{{ url_for('orders.checkout') }}">Check out</a>{% endif %}
+    <p class="small muted">Items are not reserved until you order. Prices follow today's date.</p>
+  </aside>
+</div>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>{% endblock %}

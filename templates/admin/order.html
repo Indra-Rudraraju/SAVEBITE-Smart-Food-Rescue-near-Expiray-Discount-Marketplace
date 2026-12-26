@@ -1,0 +1,4 @@
+{% extends 'dashboard_base.html' %}
+{% set active = 'admin.orders' %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}<div class="section-head"><h1>Order {{ order.order_number }}</h1>{{ ui.status(order.status, order.status_label) }}</div><div class="order-grid"><div><section class="panel"><h2>Progress</h2>{{ ui.timeline(order) }}</section><section class="panel"><h2>Store</h2><p><a href="{{ url_for('admin.store', store_id=order.store_id) }}">{{ order.store.name }}</a></p></section><section class="panel"><h2>Customer</h2>{{ ui.order_contact(order) }}</section></div><section class="panel"><h2>Items</h2>{{ ui.order_items(order) }}{{ ui.order_totals(order) }}</section></div>{% endblock %}

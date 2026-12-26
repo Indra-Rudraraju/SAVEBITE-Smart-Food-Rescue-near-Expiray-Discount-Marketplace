@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Register a store{% endblock %}
+{% block content %}
+<div class="medium"><h1>Register your store</h1><p>We review every store before its products go on sale.</p>
+<form class="panel form" method="post">{{ ui.csrf() }}
+<h2>Your store</h2><div class="form-grid">{{ ui.field(form.store_name, True) }}{{ ui.field(form.store_type) }}{{ ui.field(form.store_phone) }}{{ ui.field(form.address, True) }}{{ ui.field(form.city) }}{{ ui.field(form.pincode) }}</div>
+<h2>Your login</h2><div class="form-grid">{{ ui.field(form.full_name) }}{{ ui.field(form.phone) }}{{ ui.field(form.email, True) }}{{ ui.field(form.password) }}{{ ui.field(form.confirm) }}</div>
+<button class="btn btn-large">Send for approval</button></form></div>
+{% endblock %}

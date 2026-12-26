@@ -1,0 +1,9 @@
+{% extends 'dashboard_base.html' %}
+{% set active = 'store.products' %}
+{% block title %}{{ 'Edit product' if product else 'Add product' }}{% endblock %}
+{% block content %}<h1>{{ 'Edit ' ~ product.name if product else 'Add product' }}</h1>
+{% if not form.category_id.choices %}<p class="notice">An administrator needs to add a category before products can be listed.</p>{% endif %}
+<form class="panel form" method="post" enctype="multipart/form-data">{{ ui.csrf() }}<div class="form-grid">
+{{ ui.field(form.name) }}{{ ui.field(form.brand) }}{{ ui.field(form.category_id) }}{{ ui.field(form.original_price) }}{{ ui.field(form.description, True) }}{{ ui.field(form.unit_label) }}{{ ui.field(form.unit_weight_grams) }}{{ ui.field(form.image, True) }}</div>
+<h2>Storage and safety</h2><div class="form-grid">{{ ui.field(form.storage_type) }}{{ ui.field(form.min_sale_days) }}{{ ui.field(form.storage_instructions, True) }}{{ ui.field(form.low_stock_threshold) }}</div>
+<div class="row"><button class="btn">Save product</button><a class="btn btn-quiet" href="{{ url_for('store.product', product_id=product.id) if product else url_for('store.products') }}">Cancel</a></div></form>{% endblock %}

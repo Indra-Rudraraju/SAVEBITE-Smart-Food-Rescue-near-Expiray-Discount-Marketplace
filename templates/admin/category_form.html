@@ -1,0 +1,4 @@
+{% extends 'dashboard_base.html' %}
+{% set active = 'admin.categories' %}
+{% block title %}Category{% endblock %}
+{% block content %}<h1>{{ 'Edit category' if category else 'Add category' }}</h1><form class="panel form narrow-form" method="post">{{ ui.csrf() }}{{ ui.field(form.name) }}{{ ui.field(form.description) }}<div class="row"><button class="btn">Save category</button><a class="btn btn-quiet" href="{{ url_for('admin.categories') }}">Cancel</a></div></form>{% endblock %}

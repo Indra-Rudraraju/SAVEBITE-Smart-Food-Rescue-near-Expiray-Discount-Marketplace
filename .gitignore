@@ -1,0 +1,26 @@
+# Secrets
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases and uploads
+instance/
+*.sqlite3
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Built by deploy.bat
+savebite-host.zip

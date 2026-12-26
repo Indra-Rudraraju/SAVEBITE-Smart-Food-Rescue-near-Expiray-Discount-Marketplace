@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Order placed{% endblock %}
+{% block content %}
+<div class="medium"><h1>Your order is placed</h1><p class="lead">Each store will confirm shortly. We'll add an alert when anything changes.</p>
+{% for order in orders %}<section class="panel"><div class="section-head"><h2>{{ order.store.name }}</h2>{{ ui.status(order.status, order.status_label) }}</div>
+<p>Order <strong>{{ order.order_number }}</strong>, {{ order.item_count }} item{{ 's' if order.item_count != 1 }}, {{ order.fulfilment }}. You saved {{ order.savings|money }}.</p>
+{{ ui.order_totals(order) }}<a class="btn" href="{{ url_for('orders.detail', order_id=order.id) }}">Track this order</a></section>{% endfor %}</div>
+{% endblock %}

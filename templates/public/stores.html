@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Stores{% endblock %}
+{% block content %}
+<h1>Stores</h1>
+<form class="filter-bar" data-loading>
+  <div class="field"><label for="city">City</label><select id="city" name="city"><option value="">All cities</option>{% for c in cities %}<option {{ 'selected' if c == city }}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="type">Type</label><select id="type" name="type"><option value="">All types</option>{% for value, label in store_types %}<option value="{{ value }}" {{ 'selected' if value == kind }}>{{ label }}</option>{% endfor %}</select></div>
+  <button class="btn">Show stores</button>
+  <button class="btn btn-quiet" type="button" data-near-me>Sort by distance from me</button>
+</form>
+{% if located %}<p class="notice">Sorted by straight-line distance. Your location was used for this search only and is not stored in our database. <a href="{{ url_for('main.stores', city=city, type=kind) }}">Clear</a></p>{% endif %}
+{% set store_counts = counts %}
+{% if rows %}<div class="grid">{% for store, distance in rows %}{% include 'partials/store_card.html' %}{% endfor %}</div>
+{% else %}{{ ui.empty('No stores here yet', 'Try another city or store type.', url_for('main.stores'), 'Show all stores') }}{% endif %}
+{% endblock %}

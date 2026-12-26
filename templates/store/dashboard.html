@@ -1,0 +1,17 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Store dashboard{% endblock %}
+{% macro alert_list(title, batches, view) %}
+<section class="panel"><div class="section-head"><h3>{{ title }}</h3><a class="small" href="{{ url_for('store.inventory', view=view) }}">{{ batches|length }} batch{{ 'es' if batches|length != 1 }}</a></div>
+<ul class="plain">{% for batch in batches[:5] %}<li class="row between"><a href="{{ url_for('store.product', product_id=batch.product_id) }}">{{ batch.product.name }}</a><span class="small muted">{{ batch.quantity_available }} left, {{ batch.expiry_date|day }}</span></li>{% else %}<li class="muted">None</li>{% endfor %}</ul></section>
+{% endmacro %}
+{% block content %}
+<div class="section-head"><h1>{{ store.name }}</h1>{{ ui.status(store.approval_status) }}</div>
+{% if store.approval_status == 'pending' %}<p class="notice">Your store is waiting for approval. You can add products now; customers will see them once you're approved.</p>
+{% elif store.approval_status in ('rejected', 'suspended') %}<div class="notice notice-bad"><p>Your store was {{ store.approval_status }}. {% if store.approvals and store.approvals[0].note %}Reason: {{ store.approvals[0].note }}{% endif %}</p>{% if store.approval_status == 'rejected' %}<form method="post" action="{{ url_for('store.resubmit') }}">{{ ui.csrf() }}<a href="{{ url_for('store.profile') }}">Update your details</a>, then <button class="btn btn-small">Send for review again</button></form>{% endif %}</div>{% endif %}
+<div class="stat-row">
+{{ ui.stat('Products listed', product_count, url_for('store.products')) }}{{ ui.stat('Batches on sale', active_batches, url_for('store.inventory')) }}{{ ui.stat('Orders', order_count, url_for('store.orders')) }}{{ ui.stat('Waiting for you', pending_count, url_for('store.orders', status='pending')) }}{{ ui.stat('Completed sales', impact.sales|money, url_for('store.analytics_page')) }}{{ ui.stat('Units sold', impact.units_sold) }}
+</div>
+<section><div class="section-head"><h2>New orders</h2><a href="{{ url_for('store.orders') }}">All orders</a></div>{% if new_orders %}{{ ui.orders_table(new_orders, 'store.order', 'customer') }}{% else %}<p class="muted">No orders are waiting.</p>{% endif %}</section>
+<section><h2>Expiry watch</h2><div class="alert-grid">{{ alert_list('Expiring tomorrow', buckets.tomorrow, 'tomorrow') }}{{ alert_list('Within two days', buckets.two_days, 'two_days') }}{{ alert_list('Within five days', buckets.five_days, 'five_days') }}{{ alert_list('Expired, remove from shelf', buckets.expired, 'expired') }}
+<section class="panel"><h3>Low stock</h3><ul class="plain">{% for product, left in low_stock[:6] %}<li class="row between"><a href="{{ url_for('store.product', product_id=product.id) }}">{{ product.name }}</a><span class="small muted">{{ left }} left</span></li>{% else %}<li class="muted">None</li>{% endfor %}</ul></section></div></section>
+{% endblock %}

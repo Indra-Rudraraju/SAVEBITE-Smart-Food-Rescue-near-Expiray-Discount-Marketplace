@@ -1,0 +1,12 @@
+{% extends 'dashboard_base.html' %}
+{% set active = 'orders.history' %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="section-head"><h1>Order {{ order.order_number }}</h1>{{ ui.status(order.status, order.status_label) }}</div>
+<div class="order-grid"><div>
+  <section class="panel"><h2>Progress</h2>{{ ui.timeline(order) }}{% if can_cancel %}<form method="post" action="{{ url_for('orders.cancel', order_id=order.id) }}" data-confirm="Cancel this order?">{{ ui.csrf() }}<button class="btn btn-danger btn-small">Cancel order</button></form>{% endif %}</section>
+  <section class="panel"><h2>Store</h2><p><strong>{{ order.store.name }}</strong><br>{{ order.store.address }}, {{ order.store.city }}<br><a href="tel:{{ order.store.phone|replace(' ', '') }}">{{ order.store.phone }}</a></p></section>
+  <section class="panel"><h2>Your details</h2>{{ ui.order_contact(order) }}</section></div>
+  <section class="panel"><h2>Items</h2>{{ ui.order_items(order) }}{{ ui.order_totals(order) }}
+  {% if order.status == 'completed' %}<p>How was it? {% for item in order.items if item.product.is_listed %}<a href="{{ url_for('products.detail', product_id=item.product_id) }}#reviews">Review {{ item.product_name }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}</section>
+</div>{% endblock %}

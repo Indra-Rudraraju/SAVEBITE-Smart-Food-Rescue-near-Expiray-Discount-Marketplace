@@ -1,0 +1,10 @@
+<form class="filters" action="{{ url_for('products.shop') }}" data-loading>
+  <div class="field wide"><label for="q">Search</label><input id="q" type="search" name="q" value="{{ filters.text }}" maxlength="100"></div>
+  <div class="field"><label for="category">Category</label><select id="category" name="category"><option value="">All</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if c.id == filters.category_id }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="store">Store</label><select id="store" name="store"><option value="">All</option>{% for s in stores %}<option value="{{ s.id }}" {{ 'selected' if s.id == filters.store_id }}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="discount">Discount</label><select id="discount" name="discount"><option value="">Any</option>{% for d in (10, 20, 50, 70) %}<option value="{{ d }}" {{ 'selected' if d == filters.min_discount }}>{{ d }}%{{ ' or more' if d < 70 }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="min_price">Min price ₹</label><input id="min_price" type="number" min="0" step="1" name="min_price" value="{{ filters.min_price if filters.min_price is not none }}"></div>
+  <div class="field"><label for="max_price">Max price ₹</label><input id="max_price" type="number" min="0" step="1" name="max_price" value="{{ filters.max_price if filters.max_price is not none }}"></div>
+  <div class="field"><label for="sort">Sort by</label><select id="sort" name="sort">{% for key, label in sorts.items() %}<option value="{{ key }}" {{ 'selected' if key == filters.sort }}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="row"><button class="btn">Apply</button><a class="btn btn-quiet" href="{{ url_for('products.shop') }}">Clear</a></div>
+</form>

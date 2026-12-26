@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<form class="cart" method="post" data-checkout data-subtotal="{{ cart.subtotal }}">
+  {{ ui.csrf() }}{{ form.checkout_token() }}{{ form.fingerprint() }}
+  <div>
+    <section class="panel form"><h2>Contact</h2><div class="form-grid">{{ ui.field(form.contact_name) }}{{ ui.field(form.contact_phone) }}{{ ui.field(form.customer_note, True) }}</div></section>
+    {% for group in cart.groups %}{% set choice = choices.get(group.store.id, 'pickup') %}
+    <section class="panel"><h2>{{ group.store.name }}</h2>
+      <ul class="plain">{% for line in group.lines %}<li class="row between"><span>{{ line.item.quantity }} × {{ line.batch.product.name }} <span class="small muted">{{ line.batch.date_label|lower }} {{ line.batch.expiry_date|day }}</span></span><strong>{{ line.total|money }}</strong></li>{% endfor %}</ul>
+      <fieldset class="choices"><legend class="sr-only">How to receive items from {{ group.store.name }}</legend>
+        <label><input type="radio" name="fulfilment_{{ group.store.id }}" value="pickup" data-fee="0" {{ 'checked' if choice != 'delivery' or not group.can_deliver }}><span><strong>Pick up</strong> free<br><span class="small muted">{{ group.store.address }}{% if group.store.opening_hours %}, {{ group.store.opening_hours }}{% endif %}</span></span></label>
+        {% if group.can_deliver %}<label><input type="radio" name="fulfilment_{{ group.store.id }}" value="delivery" data-fee="{{ group.store.delivery_fee }}" {{ 'checked' if choice == 'delivery' }}><span><strong>Deliver</strong> {{ group.store.delivery_fee|money }}</span></label>
+        {% elif group.store.supports_delivery %}<p class="small muted">Delivery isn't available because an item is on the last day before its use-by date.</p>{% endif %}
+      </fieldset></section>{% endfor %}
+    <section class="panel form" data-delivery>{{ ui.field(form.delivery_address) }}</section>
+    <section class="panel form"><h2>Payment</h2>
+      <fieldset class="choices"><legend class="sr-only">Payment method</legend>
+        {% for option in form.payment_method %}<label>{{ option() }}<span><strong>{{ option.label.text }}</strong><br><span class="small muted">{{ 'Pay the store when you collect.' if option.data == 'cash_on_pickup' else 'For testing. No money moves and no card details are asked for.' }}</span></span></label>{% endfor %}
+      </fieldset>
+      <div data-sandbox>{{ ui.field(form.sandbox_result) }}</div></section>
+  </div>
+  <aside class="panel summary"><h2>Order total</h2>
+    <dl class="totals"><div><dt>Original price</dt><dd>{{ cart.original_total|money }}</dd></div><div class="saving"><dt>You save</dt><dd>−{{ cart.savings|money }}</dd></div><div><dt>Items</dt><dd>{{ cart.subtotal|money }}</dd></div><div><dt>Delivery</dt><dd data-fee-total>Added if chosen</dd></div><div class="grand"><dt>Total</dt><dd data-grand-total>{{ cart.subtotal|money }}</dd></div></dl>
+    {% if cart.groups|length > 1 %}<p class="small">This becomes {{ cart.groups|length }} orders, one per store.</p>{% endif %}
+    <button class="btn btn-large btn-block">Place order</button>
+    <p class="small muted"><a href="{{ url_for('cart.view') }}">Back to cart</a></p>
+  </aside>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>{% endblock %}

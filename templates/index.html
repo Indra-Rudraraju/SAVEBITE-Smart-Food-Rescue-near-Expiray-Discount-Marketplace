@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Near-expiry food at a discount{% endblock %}
+{% block body %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Good food, priced to be eaten in time.</h1>
+      <p class="lead">Local shops list food that is close to its date. You buy it for up to 70% less, and it gets eaten instead of binned.</p>
+      <form class="search" action="{{ url_for('products.shop') }}" role="search">
+        <label class="sr-only" for="hero-q">Search products</label>
+        <input id="hero-q" type="search" name="q" placeholder="Search bread, milk, bananas" maxlength="100">
+        <button class="btn btn-warm">Search</button>
+      </form>
+    </div>
+    <figure class="ladder" aria-label="Discount by days left">
+      <figcaption>The closer the date, the lower the price</figcaption>
+      <ol>
+        <li class="step-1"><strong>0%</strong><span>8+ days</span></li>
+        <li class="step-2"><strong>10%</strong><span>5–7 days</span></li>
+        <li class="step-3"><strong>20%</strong><span>3–4 days</span></li>
+        <li class="step-4"><strong>50%</strong><span>2 days</span></li>
+        <li class="step-5"><strong>70%</strong><span>1 day</span></li>
+      </ol>
+      <p class="small">Expired food is never sold.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2>Shop by category</h2>
+  <div class="category-row">
+    {% for category in categories %}
+    <a class="category" href="{{ url_for('products.shop', category=category.id) }}">{{ ui.image(category.image) }}<strong>{{ category.name }}</strong><span class="small muted">{{ category_counts.get(category.id, 0) }} on sale</span></a>
+    {% else %}<p class="muted">Categories will appear here soon.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head"><h2>Today's best deals</h2><a href="{{ url_for('products.shop', discount=50) }}">See everything at 50% off or more</a></div>
+  {% if deals %}<div class="grid">{% for batch, count in deals %}{{ ui.product_card(batch, count, current_user, wishlist_ids) }}{% endfor %}</div>
+  {% else %}{{ ui.empty('No big discounts right now', 'Prices drop as dates get closer, so check back tomorrow.', url_for('products.shop'), 'Browse all food') }}{% endif %}
+</section>
+
+{% if near_expiry %}
+<section class="band"><div class="wrap section">
+  <div class="section-head"><h2>Near-expiry offers</h2><a href="{{ url_for('products.shop', discount=10, sort='expiry') }}">See all with {{ near_expiry_days }} days or fewer left</a></div>
+  <div class="grid">{% for batch, count in near_expiry %}{{ ui.product_card(batch, count, current_user, wishlist_ids) }}{% endfor %}</div>
+</div></section>
+{% endif %}
+
+<section class="wrap section">
+  <div class="section-head"><h2>Participating stores</h2><a href="{{ url_for('main.stores') }}">Find stores near you</a></div>
+  <div class="grid">{% for store in stores %}{% include 'partials/store_card.html' %}{% else %}<p class="muted">No stores have joined yet.</p>{% endfor %}</div>
+</section>
+
+<section class="wrap section">
+  <h2>How SaveBite works</h2>
+  <ol class="steps">
+    <li><h3>Shops list what's close to its date</h3><p>Each batch has its own date and stock, so you always know exactly what you're buying.</p></li>
+    <li><h3>The price drops every few days</h3><p>Discounts follow one published table. Nobody can fake a sale.</p></li>
+    <li><h3>You order and collect</h3><p>Reserve online, then pick up. Some shops deliver too.</p></li>
+  </ol>
+</section>
+
+<section class="wrap section two-up">
+  <div class="panel"><h2>For customers</h2><ul class="ticks"><li>Pay 10–70% less for food you were going to buy anyway</li><li>See the date before you buy, not after</li><li>Pick the batch that suits when you'll eat it</li></ul><a class="btn" href="{{ url_for('products.shop') }}">Start shopping</a></div>
+  <div class="panel panel-dark"><h2>For businesses</h2><ul class="ticks"><li>Earn something from stock you would have written off</li><li>Get alerts before batches expire</li><li>Discounts are worked out for you, per batch</li></ul><a class="btn btn-warm" href="{{ url_for('auth.register_store') }}">Register your store</a></div>
+</section>
+
+<section class="band"><div class="wrap section two-up">
+  <div><h2>Less food in the bin</h2><p>A lot of good food is thrown away only because nobody bought it in time. “Best before” is about quality. “Use by” is about safety. We show which one is on every pack, and stop selling before either is reached.</p><p><a href="{{ url_for('main.about') }}">Read more about dates and food waste</a></p></div>
+  <div><div class="stat-row">
+    {{ ui.stat('Estimated food rescued', impact.rescued_kg ~ ' kg') }}
+    {{ ui.stat('Customers have saved', impact.savings|money) }}
+  </div>{{ ui.impact_method(impact) }}</div>
+</div></section>
+
+<section class="wrap section">
+  <h2>What people might say</h2>
+  <p class="notice">These are demo testimonials written for this project. They are not from real customers.</p>
+  <div class="quotes">
+    <figure><blockquote>I check it on the way home and plan dinner around whatever is half price.</blockquote><figcaption>Demo customer</figcaption></figure>
+    <figure><blockquote>Yesterday's loaves used to go in the bin. Now most of them go home with someone.</blockquote><figcaption>Demo bakery owner</figcaption></figure>
+    <figure><blockquote>I like that the date is right there next to the price.</blockquote><figcaption>Demo customer</figcaption></figure>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="section-head"><h1>Notifications</h1>{% if unread %}<form method="post" action="{{ url_for('main.read_all_notifications') }}">{{ ui.csrf() }}<button class="btn btn-quiet btn-small">Mark all as read</button></form>{% endif %}</div>
+{% if page.items %}<ul class="notes">{% for note in page.items %}
+  <li class="{{ 'unread' if not note.is_read }}"><div><strong>{{ note.title }}</strong><p>{{ note.message }}</p><span class="small muted">{{ note.created_at|localtime }}</span></div>
+  {% if note.link or not note.is_read %}<form method="post" action="{{ url_for('main.open_notification', note_id=note.id) }}">{{ ui.csrf() }}<button class="btn btn-quiet btn-small">{{ 'Open' if note.link else 'Mark as read' }}</button></form>{% endif %}</li>
+{% endfor %}</ul>{{ ui.pagination(page, 'main.notifications') }}
+{% else %}{{ ui.empty('Nothing yet', 'Order updates and alerts will show up here.') }}{% endif %}
+{% endblock %}

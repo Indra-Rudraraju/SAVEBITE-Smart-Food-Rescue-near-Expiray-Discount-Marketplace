@@ -1,0 +1,6 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Inventory{% endblock %}
+{% block content %}<h1>Inventory</h1>
+<nav class="tabs" aria-label="Inventory views">{% for key, label in [('all', 'All batches'), ('tomorrow', 'Expiring tomorrow'), ('two_days', 'Within 2 days'), ('five_days', 'Within 5 days'), ('expired', 'Expired')] %}<a href="{{ url_for('store.inventory', view=key) }}" {% if view == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% set manage = True %}{% set show_product = True %}{% if rows %}{% include 'partials/batch_table.html' %}{{ ui.pagination(page, 'store.inventory', {'view': view}) }}{% else %}{{ ui.empty('No batches here', 'Nothing matches this view.') }}{% endif %}
+<section><h2>Low stock</h2>{% if low_stock %}<div class="table-wrap"><table><thead><tr><th>Product</th><th class="num">Sellable stock</th><th class="num">Alert level</th></tr></thead><tbody>{% for product, left in low_stock %}<tr><td><a href="{{ url_for('store.product', product_id=product.id) }}">{{ product.name }}</a></td><td class="num">{{ left }}</td><td class="num">{{ product.low_stock_threshold }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">Every product is above its alert level.</p>{% endif %}</section>{% endblock %}

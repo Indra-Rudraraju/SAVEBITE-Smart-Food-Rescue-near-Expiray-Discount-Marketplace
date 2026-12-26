@@ -1,0 +1,4 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}<h1>Orders</h1><nav class="tabs" aria-label="Order status"><a href="{{ url_for('store.orders') }}" {% if not status %}aria-current="page"{% endif %}>All</a>{% for key, label in labels.items() %}<a href="{{ url_for('store.orders', status=key) }}" {% if status == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if page.items %}{{ ui.orders_table(page.items, 'store.order', 'customer') }}{{ ui.pagination(page, 'store.orders', {'status': status}) }}{% else %}{{ ui.empty('No orders here', 'New orders will show up as customers buy.') }}{% endif %}{% endblock %}

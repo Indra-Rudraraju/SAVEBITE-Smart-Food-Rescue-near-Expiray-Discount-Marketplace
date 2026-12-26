@@ -1,0 +1,11 @@
+{% extends 'dashboard_base.html' %}
+{% set active = 'store.orders' %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}<div class="section-head"><h1>Order {{ order.order_number }}</h1>{{ ui.status(order.status, order.status_label) }}</div>
+{% if expired %}<p class="notice notice-bad">This order contains food that has reached its date. It must not be handed over. Cancel it and tell the customer why.</p>{% endif %}
+<div class="order-grid"><div>
+{% if actions %}<section class="panel form"><h2>Next step</h2>
+{% for value, label in actions.items() if value not in needs_reason %}<form method="post" action="{{ url_for('store.update_order', order_id=order.id) }}">{{ ui.csrf() }}<input type="hidden" name="status" value="{{ value }}"><button class="btn btn-block">{{ label }}</button></form>{% endfor %}
+{% for value, label in actions.items() if value in needs_reason %}<details><summary>{{ label }}</summary><form class="form" method="post" action="{{ url_for('store.update_order', order_id=order.id) }}">{{ ui.csrf() }}<input type="hidden" name="status" value="{{ value }}"><div class="field"><label for="reason">Reason, shown to the customer</label><input id="reason" name="reason" maxlength="300" required></div><button class="btn btn-danger">{{ label }}</button></form></details>{% endfor %}</section>{% endif %}
+<section class="panel"><h2>Progress</h2>{{ ui.timeline(order) }}</section><section class="panel"><h2>Customer</h2>{{ ui.order_contact(order) }}</section></div>
+<section class="panel"><h2>Items</h2>{{ ui.order_items(order) }}{{ ui.order_totals(order) }}</section></div>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="narrow"><h1>Log in</h1>
+{% if config.DEMO_LOGIN %}<section class="panel"><h2>Try it without a password</h2><p class="muted">Demo accounts, on this computer only.</p>
+{% for account, label in [('customer', 'Shop as a customer'), ('store', 'Run a store'), ('admin', 'Open the admin area')] %}<form method="post" action="{{ url_for('auth.demo_login', account=account, next=request.args.get('next')) }}">{{ ui.csrf() }}<button class="btn btn-block {{ 'btn-quiet' if account != 'customer' }}">{{ label }}</button></form>{% endfor %}</section>
+<h2>Or use your own account</h2>{% endif %}
+<form class="panel form" method="post">{{ ui.csrf() }}{{ ui.field(form.email) }}{{ ui.field(form.password) }}<button class="btn btn-large">Log in</button></form>
+<p>New here? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create a customer account</a> or <a href="{{ url_for('auth.register_store') }}">register a store</a>.</p></div>
+{% endblock %}

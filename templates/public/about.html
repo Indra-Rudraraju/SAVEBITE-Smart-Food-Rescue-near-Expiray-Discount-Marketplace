@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="prose">
+  <h1>About SaveBite</h1>
+  <p class="lead">Shops throw away food that is still good because nobody bought it in time. SaveBite gives that food a fair price and a last chance.</p>
+  <h2>One discount table for everyone</h2>
+  <p>The price depends only on how many days are left. Stores can't change the percentages.</p>
+  <table><thead><tr><th>Days left</th><th>Discount</th></tr></thead><tbody>
+    <tr><td>More than 7</td><td>0%</td></tr><tr><td>5–7</td><td>10%</td></tr><tr><td>3–4</td><td>20%</td></tr><tr><td>2</td><td>50%</td></tr><tr><td>1</td><td>70%</td></tr><tr><td>On or past its date</td><td>Not sold</td></tr>
+  </tbody></table>
+  <h2>What the dates mean</h2>
+  <p><strong>Best before</strong> is about quality. Food may lose some texture or flavour after it, but SaveBite still stops selling it.</p>
+  <p><strong>Use by</strong> is about safety. Never eat food after its use-by date, even if it looks and smells fine. On its last day, use-by food is pickup only.</p>
+  <h2>So far on SaveBite</h2>
+  <div class="stat-row">{{ ui.stat('Estimated food rescued', impact.rescued_kg ~ ' kg') }}{{ ui.stat('Units bought before expiry', impact.units_sold) }}{{ ui.stat('Customers have saved', impact.savings|money) }}</div>
+  {{ ui.impact_method(impact) }}
+</div>
+{% endblock %}

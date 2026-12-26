@@ -1,0 +1,4 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}<h1>Profile</h1>
+<form class="panel form narrow-form" method="post">{{ ui.csrf() }}<p class="muted">{{ current_user.email }}</p>{{ ui.field(form.full_name) }}{{ ui.field(form.phone) }}{{ ui.field(form.address) }}<button class="btn">Save profile</button></form>{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block body %}
+{% set menus = {
+  'customer': [('customer.dashboard', 'Overview'), ('products.shop', 'Browse offers'), ('cart.view', 'Cart'), ('orders.history', 'Orders'), ('customer.wishlist', 'Wishlist'), ('customer.profile', 'Profile')],
+  'store_owner': [('store.dashboard', 'Overview'), ('store.products', 'Products'), ('store.inventory', 'Inventory'), ('store.orders', 'Orders'), ('store.analytics_page', 'Analytics'), ('store.profile', 'Store profile')],
+  'admin': [('admin.dashboard', 'Overview'), ('admin.users', 'Users'), ('admin.stores', 'Stores'), ('admin.products', 'Products'), ('admin.categories', 'Categories'), ('admin.orders', 'Orders'), ('admin.analytics_page', 'Analytics')],
+}[current_user.role] + [('main.notifications', 'Notifications'), ('auth.change_password', 'Password')] %}
+<div class="dash wrap">
+  <aside class="sidebar">
+    <p class="sidebar-who"><strong>{{ current_user.store.name if current_user.is_store_owner else current_user.full_name }}</strong><span class="small">{{ {'customer': 'Customer', 'store_owner': 'Store', 'admin': 'Administrator'}[current_user.role] }}</span></p>
+    <nav aria-label="Dashboard">
+      {% for endpoint, label in menus %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint or active == endpoint %}aria-current="page"{% endif %}>{{ label }}{% if endpoint == 'main.notifications' and unread %} <span class="count">{{ unread }}</span>{% endif %}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="dash-main">{% block content scoped %}{% endblock %}</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,6 @@
+<article class="card store-card">
+  <h3><a href="{{ url_for('main.store_page', store_id=store.id) }}">{{ store.name }}</a></h3>
+  <p class="small muted">{{ store.store_type|capitalize }} · {{ store.city }}{% if distance is defined and distance is not none %} · {{ '%.1f'|format(distance) }} km away{% endif %}</p>
+  <p class="small">{{ store.address }}</p>
+  <p class="small"><strong>{{ (store_counts or {}).get(store.id, 0) }} products on sale</strong>{% if store.supports_delivery %} · Delivers{% endif %}</p>
+</article>

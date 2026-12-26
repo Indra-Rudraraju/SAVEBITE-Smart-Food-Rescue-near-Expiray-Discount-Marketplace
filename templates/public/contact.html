@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<div class="narrow"><h1>Contact us</h1><p>Report a listing, ask about your store, or tell us what isn't working. For a question about an order, call the store: its number is on the order page.</p>
+<form class="panel form" method="post">{{ ui.csrf() }}{{ ui.field(form.name) }}{{ ui.field(form.email) }}{{ ui.field(form.message) }}<button class="btn">Send message</button></form></div>
+{% endblock %}

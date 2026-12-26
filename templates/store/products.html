@@ -1,0 +1,9 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="section-head"><h1>Products</h1><a class="btn" href="{{ url_for('store.new_product') }}">Add product</a></div>
+<form class="filter-bar"><div class="field"><label for="q">Search your products</label><input id="q" type="search" name="q" value="{{ text }}"></div><button class="btn btn-quiet">Search</button></form>
+{% if page.items %}<div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Sellable stock</th><th>Status</th></tr></thead><tbody>
+{% for p in page.items %}<tr><td><a href="{{ url_for('store.product', product_id=p.id) }}">{{ p.name }}</a><br><span class="small muted">{{ p.unit_label }}</span></td><td>{{ p.category.name }}</td><td class="num">{{ p.original_price|money }}</td>
+<td class="num">{% set ns = namespace(n=0) %}{% for b in p.batches if b.is_active and b.sell_until >= today %}{% set ns.n = ns.n + b.quantity_available %}{% endfor %}{{ ns.n }}</td><td>{{ ui.status('blocked') if p.moderation_status == 'blocked' else ui.status('active') if p.is_active else ui.status('hidden') }}</td></tr>{% endfor %}
+</tbody></table></div>{{ ui.pagination(page, 'store.products', {'q': text}) }}{% else %}{{ ui.empty('No products', 'Add a product, then add a batch with its date and stock.', url_for('store.new_product'), 'Add product') }}{% endif %}{% endblock %}

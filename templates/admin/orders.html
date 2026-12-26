@@ -1,0 +1,4 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}<h1>Orders</h1><form class="filter-bar"><div class="field"><label for="q">Order number</label><input id="q" type="search" name="q" value="{{ text }}"></div><div class="field"><label for="status">Status</label><select id="status" name="status"><option value="">All</option>{% for k, l in labels.items() %}<option value="{{ k }}" {{ 'selected' if k == status }}>{{ l }}</option>{% endfor %}</select></div><button class="btn btn-quiet">Filter</button></form>
+{% if page.items %}{{ ui.orders_table(page.items, 'admin.order', 'store') }}{{ ui.pagination(page, 'admin.orders', {'q': text, 'status': status}) }}{% else %}{{ ui.empty('No orders found', 'Try a different filter.') }}{% endif %}{% endblock %}

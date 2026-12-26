@@ -1,0 +1,6 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Store profile{% endblock %}
+{% block content %}<div class="section-head"><h1>Store profile</h1>{{ ui.status(store.approval_status) }}</div>
+<form class="panel form" method="post">{{ ui.csrf() }}<div class="form-grid">{{ ui.field(form.store_name) }}{{ ui.field(form.store_type) }}{{ ui.field(form.description, True) }}{{ ui.field(form.store_phone) }}{{ ui.field(form.opening_hours) }}{{ ui.field(form.address, True) }}{{ ui.field(form.city) }}{{ ui.field(form.pincode) }}</div>
+<h2>Location</h2><p class="muted">Lets customers sort stores by distance.</p><div class="form-grid">{{ ui.field(form.latitude) }}{{ ui.field(form.longitude) }}</div><button class="btn btn-quiet btn-small" type="button" data-fill-location>Use my current location</button>
+<h2>Delivery</h2><div class="form-grid">{{ ui.field(form.supports_delivery, True) }}{{ ui.field(form.delivery_fee) }}</div><button class="btn">Save store profile</button></form>{% endblock %}

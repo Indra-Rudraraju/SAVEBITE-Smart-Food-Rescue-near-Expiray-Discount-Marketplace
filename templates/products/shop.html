@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<h1>Shop near-expiry food</h1>
+<div class="shop">
+  <details class="filter-panel" data-filters open><summary>Filters</summary>{% include 'partials/filters.html' %}</details>
+  <div>
+    <p class="muted" role="status">{{ listings.total }} product{{ 's' if listings.total != 1 }}{% if filters.text %} for “{{ filters.text }}”{% endif %}</p>
+    {% if listings.items %}<div class="grid">{% for batch, count in listings.items %}{{ ui.product_card(batch, count, current_user, wishlist_ids) }}{% endfor %}</div>
+    {{ ui.pagination(listings, 'products.shop', query_args) }}
+    {% else %}{{ ui.empty('Nothing matches', 'Try a wider price range or fewer filters.', url_for('products.shop'), 'Clear filters') }}{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Your account{% endblock %}
+{% block content %}
+<h1>Hello, {{ current_user.first_name }}</h1>
+<form class="search" action="{{ url_for('products.shop') }}" role="search"><label class="sr-only" for="dq">Search products</label><input id="dq" type="search" name="q" placeholder="Search products"><button class="btn">Search</button></form>
+<div class="stat-row">{{ ui.stat('Saved on completed orders', saved|money) }}{{ ui.stat('Orders', order_count, url_for('orders.history')) }}{{ ui.stat('In your cart', cart_count, url_for('cart.view')) }}{{ ui.stat('Wishlist', wishlist_count, url_for('customer.wishlist')) }}</div>
+<section><h2>Active orders</h2>{% if active_orders %}{{ ui.orders_table(active_orders, 'orders.detail', 'store') }}{% else %}<p class="muted">You have no orders in progress.</p>{% endif %}</section>
+{% if deals %}<section><div class="section-head"><h2>Good deals today</h2><a href="{{ url_for('products.shop') }}">Browse all</a></div><div class="grid">{% for batch, count in deals %}{{ ui.product_card(batch, count, current_user, wishlist_ids) }}{% endfor %}</div></section>{% endif %}
+{% endblock %}
+{% block scripts %}{{ super() }}<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>{% endblock %}

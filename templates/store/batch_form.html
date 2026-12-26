@@ -1,0 +1,7 @@
+{% extends 'dashboard_base.html' %}
+{% set active = 'store.products' %}
+{% block title %}{{ 'Edit batch' if batch else 'Add batch' }}{% endblock %}
+{% block content %}<h1>{{ 'Edit batch' if batch else 'Add batch' }}</h1><p class="muted">{{ product.name }}, {{ product.unit_label }}</p>
+<div class="batch-layout"><form class="panel form" method="post" data-batch-form data-preview-url="{{ url_for('store.price_preview') }}" data-min-days="{{ product.min_sale_days }}">{{ ui.csrf() }}{{ form.seen_quantity() }}<div class="form-grid">{{ ui.field(form.batch_number) }}{{ ui.field(form.quantity) }}{{ ui.field(form.expiry_date) }}{{ ui.field(form.date_type) }}{{ ui.field(form.original_price) }}</div>
+<div class="row"><button class="btn">Save batch</button><a class="btn btn-quiet" href="{{ url_for('store.product', product_id=product.id) }}">Cancel</a></div></form>
+<aside class="panel preview" aria-live="polite" data-preview><h2>Selling price today</h2><p data-preview-text class="muted">Enter a date and price to see the discount.</p></aside></div>{% endblock %}

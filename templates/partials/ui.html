@@ -1,0 +1,211 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field(f, wide=False) %}
+{% set help_id = f.id ~ '-help' %}
+{% set error_id = f.id ~ '-error' %}
+{% set described = (help_id if f.description else '') ~ (' ' ~ error_id if f.errors else '') %}
+{% if f.type == 'BooleanField' %}
+<div class="field check {{ 'wide' if wide }}">{{ f() }} {{ f.label }}</div>
+{% else %}
+<div class="field {{ 'wide' if wide }} {{ 'has-error' if f.errors }}">
+  {{ f.label }}
+  {% set attrs = {} %}
+  {% if described %}{% set _ = attrs.update({'aria-describedby': described|trim}) %}{% endif %}
+  {% if f.errors %}{% set _ = attrs.update({'aria-invalid': 'true'}) %}{% endif %}
+  {% if f.type in ('DecimalField', 'IntegerField') %}{% set _ = attrs.update({'inputmode': 'decimal'}) %}{% endif %}
+  {{ f(**attrs) }}
+  {% if f.description %}<p class="help" id="{{ help_id }}">{{ f.description }}</p>{% endif %}
+  {% if f.errors %}<p class="error" id="{{ error_id }}">{{ f.errors[0] }}</p>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro image(path, alt='') %}<img src="{{ url_for('static', filename=path) }}" alt="{{ alt }}" width="320" height="240" loading="lazy">{% endmacro %}
+
+{% macro price(quote) %}
+<span class="price">
+  {% if quote.is_expired %}<strong>Not for sale</strong>
+  {% else %}<strong>{{ quote.final_price|money }}</strong>
+  {% if quote.percent %}<s><span class="sr-only">Was </span>{{ quote.original_price|money }}</s>{% endif %}{% endif %}
+</span>
+{% endmacro %}
+
+{% macro sticker(quote) %}
+{% if quote.percent %}<span class="sticker {{ 'sticker-hot' if quote.percent >= 50 }}">{{ quote.percent }}% off</span>{% endif %}
+{% endmacro %}
+
+{% macro freshness(quote) %}
+<span class="fresh {{ 'fresh-expired' if quote.is_expired else 'fresh-soon' if quote.days_left <= 2 else 'fresh-mid' if quote.days_left <= 7 else 'fresh-ok' }}">{{ quote.days_left|days_left }}</span>
+{% endmacro %}
+
+{% macro status(value, label=None) %}<span class="status status-{{ value }}">{{ label or value|replace('_', ' ')|capitalize }}</span>{% endmacro %}
+
+{% macro heart(product, saved) %}
+<form method="post" action="{{ url_for('customer.toggle_wishlist', product_id=product.id) }}" data-wishlist>
+  {{ csrf() }}
+  <button class="heart" aria-pressed="{{ 'true' if saved else 'false' }}" aria-label="Save {{ product.name }} to wishlist">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>
+  </button>
+</form>
+{% endmacro %}
+
+{% macro product_card(batch, count, user, saved_ids) %}
+{% set product = batch.product %}
+{% set quote = quote_for(batch) %}
+<article class="card product-card">
+  <div class="product-media">
+    <a href="{{ url_for('products.detail', product_id=product.id) }}" tabindex="-1" aria-hidden="true">{{ image(product.image_file) }}</a>
+    {{ sticker(quote) }}
+    {% if user.is_authenticated and user.is_customer %}{{ heart(product, product.id in saved_ids) }}{% endif %}
+  </div>
+  <div class="product-body">
+    <h3><a href="{{ url_for('products.detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+    <p class="muted small">{{ product.unit_label }} · {{ product.store.name }}</p>
+    <p class="product-date">{{ freshness(quote) }} <span class="small muted">{{ batch.date_label }} {{ batch.expiry_date|day }}</span></p>
+    {% if count and count > 1 %}<p class="small"><a href="{{ url_for('products.detail', product_id=product.id) }}">{{ count - 1 }} more date{{ 's' if count > 2 }}</a></p>{% endif %}
+    <div class="product-buy">
+      {{ price(quote) }}
+      {% if not user.is_authenticated or user.is_customer %}
+      <form method="post" action="{{ url_for('cart.add') }}" data-add-to-cart>
+        {{ csrf() }}<input type="hidden" name="batch_id" value="{{ batch.id }}">
+        <button class="btn btn-small" aria-label="Add {{ product.name }} to cart">Add</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro pagination(page, endpoint, args={}) %}
+{% if page.pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+  {% if page.has_prev %}<a class="btn btn-quiet btn-small" href="{{ url_for(endpoint, page=page.prev_num, **args) }}">Previous</a>{% endif %}
+  <span>Page {{ page.page }} of {{ page.pages }}</span>
+  {% if page.has_next %}<a class="btn btn-quiet btn-small" href="{{ url_for(endpoint, page=page.next_num, **args) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro empty(title, text, link=None, label=None) %}
+<div class="empty">
+  <img src="{{ url_for('static', filename='images/products/basket.svg') }}" alt="" width="160" height="120">
+  <h2>{{ title }}</h2><p>{{ text }}</p>
+  {% if link %}<a class="btn" href="{{ link }}">{{ label }}</a>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro stat(label, value, link=None, note=None) %}
+<div class="stat">
+  <span class="stat-label">{{ label }}</span>
+  <strong class="stat-value">{{ value }}</strong>
+  {% if note %}<span class="small muted">{{ note }}</span>{% endif %}
+  {% if link %}<a class="small" href="{{ link }}">View<span class="sr-only"> {{ label|lower }}</span></a>{% endif %}
+</div>
+{% endmacro %}
+
+{# Horizontal bars. rows = (name, amount, units) #}
+{% macro bar_chart(rows, empty_text) %}
+{% if rows %}
+{% set top = rows|map(attribute=1)|max %}
+<ul class="bars">
+  {% for name, amount, units in rows %}
+  <li data-tip="{{ name }}: {{ amount|money }} from {{ units }} units">
+    <span class="bar-name">{{ name }}</span>
+    <svg class="bar" aria-hidden="true"><rect width="{{ [(amount / top * 100)|float|round(1), 1]|max if top else 0 }}%" height="100%" rx="4"/></svg>
+    <span class="bar-value">{{ amount|money }} <small class="muted">{{ units }} units</small></span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="muted">{{ empty_text }}</p>{% endif %}
+{% endmacro %}
+
+{# Columns by month for one measure #}
+{% macro month_chart(months, key, is_money=False) %}
+{% set top = months|map(attribute=key)|max %}
+<ol class="columns">
+  {% for month in months %}
+  {% set value = month[key] %}
+  {% set shown = value|money if is_money else value %}
+  {% set height = (value / top * 100)|float|round(1) if top else 0 %}
+  <li data-tip="{{ month.label }}: {{ shown }}{{ '' if is_money else ' orders' }}">
+    <span class="column-value">{{ '₹{:,.0f}'.format(value) if is_money else value }}</span>
+    <svg class="column" aria-hidden="true"><rect y="{{ 100 - height }}%" width="100%" height="{{ height }}%" rx="4"/></svg>
+    <span class="column-label">{{ month.label }}</span>
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro order_items(order) %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Item</th><th>Batch and date</th><th class="num">Unit price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+  <tbody>
+  {% for item in order.items %}
+  <tr>
+    <td><strong>{{ item.product_name }}</strong><br><span class="small muted">{{ item.unit_label }}</span></td>
+    <td>{{ item.batch_number }}<br><span class="small muted">{{ 'Use by' if item.date_type == 'use_by' else 'Best before' }} {{ item.expiry_date|day }}</span></td>
+    <td class="num">{{ item.unit_price|money }}{% if item.discount_percent %}<br><span class="small muted"><s>{{ item.original_unit_price|money }}</s> {{ item.discount_percent }}% off</span>{% endif %}</td>
+    <td class="num">{{ item.quantity }}</td>
+    <td class="num">{{ item.line_total|money }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}
+
+{% macro order_totals(order) %}
+<dl class="totals">
+  <div><dt>Original price</dt><dd>{{ order.original_total|money }}</dd></div>
+  <div class="saving"><dt>Discounts</dt><dd>−{{ order.savings|money }}</dd></div>
+  {% if order.fulfilment == 'delivery' %}<div><dt>Delivery</dt><dd>{{ order.delivery_fee|money }}</dd></div>{% endif %}
+  <div class="grand"><dt>Total</dt><dd>{{ order.total|money }}</dd></div>
+  <div><dt>Payment</dt><dd>{{ 'Cash on pickup' if order.payment_method == 'cash_on_pickup' else 'Sandbox (simulated)' }}, {{ order.payment_status }}</dd></div>
+</dl>
+{% endmacro %}
+
+{% macro order_contact(order) %}
+<dl class="facts">
+  <div><dt>Name</dt><dd>{{ order.contact_name }}</dd></div>
+  <div><dt>Phone</dt><dd>{{ order.contact_phone }}</dd></div>
+  <div><dt>Method</dt><dd>{{ order.fulfilment|capitalize }}</dd></div>
+  {% if order.delivery_address %}<div><dt>Deliver to</dt><dd>{{ order.delivery_address }}</dd></div>{% endif %}
+  {% if order.customer_note %}<div><dt>Note</dt><dd>{{ order.customer_note }}</dd></div>{% endif %}
+</dl>
+{% endmacro %}
+
+{% macro timeline(order) %}
+<ol class="timeline">
+  {% set steps = [('Order placed', order.created_at), ('Accepted', order.accepted_at), ('Preparing', order.preparing_at)] %}
+  {% set steps = steps + ([('Dispatched', order.dispatched_at), ('Delivered', order.completed_at)] if order.fulfilment == 'delivery' else [('Ready for pickup', order.ready_at), ('Collected', order.completed_at)]) %}
+  {% for label, at in steps if at or not order.closed_at %}
+  <li class="{{ 'done' if at }}"><strong>{{ label }}</strong><span class="small muted">{{ at|localtime if at else 'Not yet' }}</span></li>
+  {% endfor %}
+  {% if order.closed_at %}<li class="closed"><strong>{{ order.status_label }}</strong><span class="small muted">{{ order.closed_at|localtime }}</span>{% if order.status_reason %}<span class="small">{{ order.status_reason }}</span>{% endif %}</li>{% endif %}
+</ol>
+{% endmacro %}
+
+{% macro orders_table(orders, endpoint, who) %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Order</th><th>{{ who|capitalize }}</th><th>Placed</th><th>Method</th><th>Status</th><th class="num">Total</th></tr></thead>
+  <tbody>
+  {% for order in orders %}
+  <tr>
+    <td><a href="{{ url_for(endpoint, order_id=order.id) }}">{{ order.order_number }}</a></td>
+    <td>{{ order.contact_name if who == 'customer' else order.store.name }}</td>
+    <td>{{ order.created_at|localtime }}</td>
+    <td>{{ order.fulfilment|capitalize }}</td>
+    <td>{{ status(order.status, order.status_label) }}</td>
+    <td class="num">{{ order.total|money }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}
+
+{% macro impact_method(impact) %}
+<details class="method">
+  <summary>How food rescued is estimated</summary>
+  <p>We add up pack weight × quantity for completed orders of items bought with 7 days or fewer left. Pack weights are entered by stores. This is an estimate, not a measurement: it assumes the food would otherwise have been wasted and that it was eaten, and we can't check either.
+  {% if impact.unweighed_units %}{{ impact.unweighed_units }} unit(s) with no pack weight are left out.{% endif %}</p>
+</details>
+{% endmacro %}

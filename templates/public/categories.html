@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<div class="grid">
+  {% for category in categories %}
+  <a class="card category-card" href="{{ url_for('products.shop', category=category.id) }}">{{ ui.image(category.image) }}<span class="product-body"><strong>{{ category.name }}</strong><span class="small muted">{{ category.description or '' }}</span><span class="small">{{ counts.get(category.id, 0) }} on sale</span></span></a>
+  {% else %}{{ ui.empty('No categories yet', 'Check back soon.') }}{% endfor %}
+</div>
+{% endblock %}

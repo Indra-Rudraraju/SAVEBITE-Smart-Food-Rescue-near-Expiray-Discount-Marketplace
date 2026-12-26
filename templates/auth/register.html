@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="narrow"><h1>Create your account</h1>
+<form class="panel form" method="post">{{ ui.csrf() }}{% for f in (form.full_name, form.email, form.phone, form.password, form.confirm) %}{{ ui.field(f) }}{% endfor %}<button class="btn btn-large">Create account</button></form>
+<p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>. Selling food? <a href="{{ url_for('auth.register_store') }}">Register a store</a>.</p></div>
+{% endblock %}

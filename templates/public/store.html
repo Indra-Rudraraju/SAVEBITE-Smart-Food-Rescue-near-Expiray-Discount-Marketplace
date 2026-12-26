@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ store.name }}{% endblock %}
+{% block content %}
+<header class="panel store-header">
+  <h1>{{ store.name }}</h1>
+  {% if store.description %}<p>{{ store.description }}</p>{% endif %}
+  <dl class="facts">
+    <div><dt>Address</dt><dd>{{ store.address }}, {{ store.city }} {{ store.pincode }}</dd></div>
+    <div><dt>Phone</dt><dd><a href="tel:{{ store.phone|replace(' ', '') }}">{{ store.phone }}</a></dd></div>
+    {% if store.opening_hours %}<div><dt>Open</dt><dd>{{ store.opening_hours }}</dd></div>{% endif %}
+    <div><dt>Delivery</dt><dd>{{ 'Yes, ' ~ store.delivery_fee|money if store.supports_delivery else 'Pickup only' }}</dd></div>
+  </dl>
+</header>
+<h2>On sale now</h2>
+{% if listings.items %}<div class="grid">{% for batch, count in listings.items %}{{ ui.product_card(batch, count, current_user, wishlist_ids) }}{% endfor %}</div>{{ ui.pagination(listings, 'main.store_page', {'store_id': store.id}) }}
+{% else %}{{ ui.empty('Nothing on sale today', 'This store has no eligible batches right now.', url_for('main.stores'), 'See other stores') }}{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>{% endblock %}

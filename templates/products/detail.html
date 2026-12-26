@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('products.shop') }}">Shop</a> / <a href="{{ url_for('products.shop', category=product.category_id) }}">{{ product.category.name }}</a></nav>
+<div class="detail">
+  <div class="detail-media">{{ ui.image(product.image_file, product.name) }}</div>
+  <div>
+    <div class="row between"><h1>{{ product.name }}</h1>{% if current_user.is_authenticated and current_user.is_customer %}{{ ui.heart(product, product.id in wishlist_ids) }}{% endif %}</div>
+    <p class="muted">{% if product.brand %}{{ product.brand }} · {% endif %}{{ product.unit_label }} · Sold by <a href="{{ url_for('main.store_page', store_id=product.store_id) }}">{{ product.store.name }}</a></p>
+    {% if average %}<p><a href="#reviews">{{ '%.1f'|format(average) }} out of 5 from {{ product.reviews|length }} review{{ 's' if product.reviews|length != 1 }}</a></p>{% endif %}
+    <p>{{ product.description }}</p>
+    {% if options %}
+    <form method="post" action="{{ url_for('cart.add') }}" data-add-to-cart>
+      {{ ui.csrf() }}
+      <fieldset class="batches"><legend>Choose a date</legend>
+        {% for batch, quote in options %}
+        <label class="batch">
+          <input type="radio" name="batch_id" value="{{ batch.id }}" data-max="{{ [batch.quantity_available, 50]|min }}" {{ 'checked' if loop.first }}>
+          <span class="batch-info"><strong>{{ batch.date_label }} {{ batch.expiry_date|day }}</strong><span>{{ ui.freshness(quote) }} <span class="small muted">{{ batch.quantity_available }} in stock</span></span></span>
+          <span class="batch-price">{{ ui.price(quote) }}{{ ui.sticker(quote) }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+      {% if not current_user.is_authenticated or current_user.is_customer %}
+      <div class="row"><div class="field qty-field"><label for="quantity">Quantity</label><input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ [options[0][0].quantity_available, 50]|min }}" required></div><button class="btn btn-large">Add to cart</button></div>
+      {% else %}<p class="notice">Log in as a customer to buy.</p>{% endif %}
+    </form>
+    {% else %}<p class="notice">This product is sold out or too close to its date to sell. Save it to your wishlist to find it again.</p>{% endif %}
+    <dl class="facts">
+      <div><dt>Storage</dt><dd>{{ {'ambient': 'Room temperature', 'chilled': 'Chilled', 'frozen': 'Frozen'}[product.storage_type] }}. {{ product.storage_instructions }}</dd></div>
+      <div><dt>Collection</dt><dd>{{ product.store.address }}, {{ product.store.city }}{% if product.store.supports_delivery %}. Delivery available for {{ product.store.delivery_fee|money }}{% endif %}</dd></div>
+      <div><dt>About dates</dt><dd>“Best before” is about quality. “Use by” is about safety: never eat food after its use-by date. Use-by items on their last day are pickup only.</dd></div>
+    </dl>
+  </div>
+</div>
+
+<section class="section" id="reviews">
+  <h2>Reviews</h2>
+  {% if can_review %}
+  <form class="panel form" method="post" action="{{ url_for('products.review', product_id=product.id) }}">
+    {{ ui.csrf() }}
+    <h3>{{ 'Edit your review' if my_review else 'Review this product' }}</h3>
+    <fieldset class="rating"><legend>Rating out of 5</legend>{% for option in review_form.rating|list|reverse %}<label>{{ option() }} {{ option.label.text }}</label>{% endfor %}</fieldset>
+    {{ ui.field(review_form.comment) }}
+    <button class="btn">Save review</button>
+  </form>
+  {% endif %}
+  {% for review in product.reviews %}
+  <article class="review"><p><strong>{{ review.rating }} out of 5</strong> <span class="muted small">{{ review.user.first_name }}, {{ review.created_at|localtime }}</span></p>{% if review.comment %}<p>{{ review.comment }}</p>{% endif %}</article>
+  {% else %}<p class="muted">No reviews yet. Customers can review a product once their order is complete.</p>{% endfor %}
+</section>
+{% if related %}<section class="section"><h2>More in {{ product.category.name }}</h2><div class="grid">{% for batch, count in related %}{{ ui.product_card(batch, count, current_user, wishlist_ids) }}{% endfor %}</div></section>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>{% endblock %}
