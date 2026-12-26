@@ -60,8 +60,27 @@ monitoring, food-waste analytics.
 
 ## Technology
 
-Python 3.12, Flask, Flask-SQLAlchemy, Flask-Login, Flask-WTF, MySQL 8 with PyMySQL, Pillow,
-Jinja2, hand-written CSS and plain JavaScript. Tests use Pytest.
+Built with five languages: **Python, HTML, CSS, JavaScript and SQL**. There are no front-end
+frameworks.
+
+| Language | Where it is used |
+| --- | --- |
+| Python | All server code: pages, logins, discounts, stock, orders and tests |
+| HTML | The pages, in `templates/` |
+| CSS | All styling, written by hand in `static/css/` |
+| JavaScript | Cart updates, pop-up messages and live price preview, in `static/js/` |
+| SQL | The MySQL database, in `database/schema.sql` and `database/seed.sql` |
+
+The rest are Python libraries:
+
+| Library | What it does |
+| --- | --- |
+| Flask | Connects web addresses to Python functions |
+| Jinja2 | Puts Python values into HTML pages |
+| Flask-SQLAlchemy, PyMySQL | Read and write MySQL from Python |
+| Flask-Login, Flask-WTF | Logins, and safe forms |
+| Pillow | Checks and resizes uploaded photos |
+| Pytest | Runs the tests |
 
 ## Quick start: no passwords
 
